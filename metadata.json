@@ -1,0 +1,14 @@
+{
+  "name": "linuxfoundation-mailman3",
+  "version": "0.1.0",
+  "author": "Josh Farwell",
+  "summary": "Module for installing and managing Mailman3 Core, Postorius and Hyperkitty.",
+  "license": "Apache-2.0",
+  "source": "https://gerrit.linuxfoundation.org/infra/puppet/modules/mailman3",
+  "project_page": "TBD",
+  "issues_url": "TBD",
+  "dependencies": [
+    {"name":"puppetlabs-stdlib","version_requirement":">= 1.0.0"}
+  ]
+}
+
