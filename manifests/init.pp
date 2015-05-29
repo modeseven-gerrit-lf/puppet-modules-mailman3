@@ -29,13 +29,43 @@
 #
 # === Authors
 #
-# Author Name <author@domain.com>
+# Josh Farwell <jfarwell@linuxfoundation.org>
 #
 # === Copyright
 #
-# Copyright 2015 Your name here, unless otherwise noted.
+# Copyright 2015 Josh Farwell, unless otherwise noted.
 #
-class mailman3 {
+class mailman3 (
+  $install_mailman          = $mailman3::params::install_mailman,
+  $mailman_version          = $mailman3::params::version,
+  $override_options         = {},
+  $override_secure_options  = {},
+) inherits mailman3::params {
 
+  # Make sure parameters are properly formatted
+  validate_bool($install_mailman)
+  validate_string($mailman_version)
+  validate_hash($override_options)
+  validate_hash($override_secure_options)
+
+  # Merge our default options hash with overrides, right wins over left
+  $options = merge($mailman3::params::default_options, $override_options)
+
+  $secure_options = merge($mailman3::params::default_secure_options,
+    $override_secure_options)
+
+  anchor { 'mailman3::begin': }
+  anchor { 'mailman3::end': }
+
+  class { '::mailman3::install':
+    install_mailman   => $install_mailman,
+    mailman_version   => $mailman_version,
+    options           => $options,
+  }
+
+  Anchor['mailman3::begin'] ->
+    Class['mailman3::install'] ->
+  Anchor['mailman3::end']
 
 }
+# vim: ts=2 sw=2 sts=2 et :

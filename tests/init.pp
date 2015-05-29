@@ -9,4 +9,7 @@
 # Learn more about module testing here:
 # http://docs.puppetlabs.com/guides/tests_smoke.html
 #
-include mailman3
+
+#include mailman3
+class { 'mailman3': install_mailman => true }
+# vim: ts=2 sw=2 sts=2 et :
