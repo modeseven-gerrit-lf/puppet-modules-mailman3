@@ -48,7 +48,7 @@ describe 'mailman3::install', :type => :class do
     it 'should have mailman if install_mailman is true' do
       params.merge!({'install_mailman' => true})
 
-      should contain_package('mailman3')
+      should contain_package('mailman3').that_requires('Yumrepo[fedorapeople-mailman3]')
     end
 
   end
