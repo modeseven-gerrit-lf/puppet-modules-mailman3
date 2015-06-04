@@ -3,11 +3,12 @@ require 'spec_helper'
 describe 'mailman3', :type => :class do
 
   context 'with defaults for all parameters' do
-    it { is_expected.to contain_class('mailman3') }
-    it { is_expected.to contain_class('mailman3::params') }
-    it { is_expected.to contain_anchor('mailman3::begin') }
-    it { is_expected.to contain_class('mailman3::install') }
-    it { is_expected.to contain_anchor('mailman3::end') }
+    it do
+      expect {
+        should compile
+      }.to raise_error(RSpec::Expectations::ExpectationNotMetError,
+        /This module's base class cannot be called directly./)
+    end
   end
 end
 

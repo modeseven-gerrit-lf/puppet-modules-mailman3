@@ -1,4 +1,4 @@
-# == Class: mailman3
+# == Class: mailman3::core
 #
 # Full description of class mailman3 here.
 #
@@ -29,41 +29,41 @@
 #
 # === Authors
 #
-# Josh Farwell
+# Josh Farwell <jfarwell@linuxfoundation.org>
 #
 # === Copyright
 #
 # Copyright 2015 Josh Farwell, unless otherwise noted.
 #
-class mailman3::install (
-  $install_mailman,
-  $mailman_version,
-  $options
-) {
+class mailman3::core (
+  $install_mailman = $mailman3::params::install_mailman,
+  $mailman_version = $mailman3::params::version,
+) inherits mailman3::params {
+
+  # Make sure parameters are properly formatted
   validate_bool($install_mailman)
   validate_string($mailman_version)
-  validate_hash($options)
 
-  # Install mailman3 yum repo - EL7 only at this time
-  yumrepo { 'fedorapeople-mailman3':
-    ensure   => present,
-    name     => 'fedorapeople-mailman3',
-    descr    => 'FedoraPeople Mailman 3 Repo',
-    baseurl  => 'https://repos.fedorapeople.org/repos/abompard/hyperkitty/el-7/x86_64/',
-    gpgcheck => 'no',
-    enabled  => true,
+  anchor { 'mailman3::core::begin': }
+  anchor { 'mailman3::core::end': }
+
+  class { '::mailman3::core::install':
+    install_mailman => $install_mailman,
+    mailman_version => $mailman_version,
   }
 
-  # Install mailman core if we want to
-  # TODO: Split out into subclasses for each application component
-  if ($install_mailman) {
-    package { 'mailman3':
-      ensure  => $mailman_version,
-      require => Yumrepo['fedorapeople-mailman3'],
-    }
+  #class { '::mailman3::core::config':
+    #default_secure_options  => $mailman3::params::default_secure_options,
+    #manage_database         => $manage_database,
+    #manage_firewall         => $manage_firewall,
+    #options                 => $options,
+    #override_secure_options => $override_secure_options,
+  #}
 
-  }
+  Anchor['mailman3::core::begin'] ->
+    Class['mailman3::core::install'] ->
+    #Class['mailman3::core::config'] ->
+  Anchor['mailman3::core::end']
 
 }
-
 # vim: ts=2 sw=2 sts=2 et :

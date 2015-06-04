@@ -40,16 +40,16 @@ class mailman3::params {
   # TODO: Strategy for organizing this manifest
   # TODO: Secure_default_options hash
   # Mangement Booleans
-  $install_mailman        = false
+  $install_mailman = true
 
   # Mailman Core values
-  $mailman_version        = 'installed' # could also be 3.0.0
-  $mailman_user           = 'mailman'
+  $mailman_version = 'installed' # could also be 3.0.0
+  $site_owner      = undef
 
   # default options hash
   $default_options = {
-    'mailman'   => {
-      'user'    => $mailman3::params::mailman_user,
+    'core'  => {
+      'site_owner'  => $mailman3::params::site_owner_email,
     },
   }
 
