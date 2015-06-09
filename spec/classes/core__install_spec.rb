@@ -5,8 +5,8 @@ describe 'mailman3::core::install', :type => :class do
   # default parameters from params.pp
   let(:params) {
     {
-      'install_mailman'  => true,
-      'mailman_version'  => 'installed',
+      'install_core'  => true,
+      'core_version'  => 'installed',
       }
     }
 
@@ -29,8 +29,8 @@ describe 'mailman3::core::install', :type => :class do
     # should not install if the flags are set
     let(:params) {
       {
-        'install_mailman'  => false,
-        'mailman_version'  => 'installed',
+        'install_core'  => false,
+        'core_version'  => 'installed',
         }
       }
 

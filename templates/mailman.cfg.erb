@@ -1,0 +1,15 @@
+; MANAGED BY PUPPET
+
+<% @core_options.sort.map do |section, var_hash| -%>
+[<%= section %>]
+<% var_hash.sort.map do |var, val_or_arr| -%>
+<% if val_or_arr.is_a? Array -%>
+<% val_or_arr.each do |val| -%>
+  <%= var %> = <%= val %>
+<% end -%>
+<% else -%>
+  <%= var %> = <%= val_or_arr %>
+<% end -%>
+<% end -%>
+
+<% end -%>

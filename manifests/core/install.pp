@@ -36,18 +36,18 @@
 # Copyright 2015 Josh Farwell, unless otherwise noted.
 #
 class mailman3::core::install (
-  $install_mailman,
-  $mailman_version,
+  $install_core,
+  $core_version,
 ) {
-  validate_bool($install_mailman)
-  validate_string($mailman_version)
+  validate_bool($install_core)
+  validate_string($core_version)
 
-  if ($install_mailman) {
+  if ($install_core) {
 
     include mailman3::repo
 
     package { 'mailman3':
-      ensure  => $mailman_version,
+      ensure  => $core_version,
       require => Class['::mailman3::repo']
     }
 

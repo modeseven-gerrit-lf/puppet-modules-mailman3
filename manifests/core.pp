@@ -36,33 +36,39 @@
 # Copyright 2015 Josh Farwell, unless otherwise noted.
 #
 class mailman3::core (
-  $install_mailman = $mailman3::params::install_mailman,
-  $mailman_version = $mailman3::params::version,
+  $install_core                = $mailman3::params::install_core,
+  $core_version                = $mailman3::params::core_version,
+  $core_manage_database        = $mailman3::params::core_manage_database,
+  $core_manage_firewall        = $mailman3::params::core_manage_firewall,
+  $core_override_options       = {},
 ) inherits mailman3::params {
 
   # Make sure parameters are properly formatted
-  validate_bool($install_mailman)
-  validate_string($mailman_version)
+  validate_bool($install_core)
+  validate_string($core_version)
+  validate_bool($core_manage_database)
+  validate_bool($core_manage_firewall)
+  validate_hash($core_override_options)
+
+  $core_options = merge($mailman3::params::core_default_options, $core_override_options)
 
   anchor { 'mailman3::core::begin': }
   anchor { 'mailman3::core::end': }
 
   class { '::mailman3::core::install':
-    install_mailman => $install_mailman,
-    mailman_version => $mailman_version,
+    install_core => $install_core,
+    core_version => $core_version,
   }
 
-  #class { '::mailman3::core::config':
-    #default_secure_options  => $mailman3::params::default_secure_options,
-    #manage_database         => $manage_database,
-    #manage_firewall         => $manage_firewall,
-    #options                 => $options,
-    #override_secure_options => $override_secure_options,
-  #}
+  class { '::mailman3::core::config':
+    core_manage_database => $core_manage_database,
+    core_manage_firewall => $core_manage_firewall,
+    core_options         => $core_options,
+  }
 
   Anchor['mailman3::core::begin'] ->
     Class['mailman3::core::install'] ->
-    #Class['mailman3::core::config'] ->
+    Class['mailman3::core::config'] ->
   Anchor['mailman3::core::end']
 
 }

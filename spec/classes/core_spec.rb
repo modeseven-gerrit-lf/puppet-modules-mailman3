@@ -7,6 +7,7 @@ describe 'mailman3::core', :type => :class do
     it { is_expected.to contain_class('mailman3::params') }
     it { is_expected.to contain_anchor('mailman3::core::begin') }
     it { is_expected.to contain_class('mailman3::core::install') }
+    it { is_expected.to contain_class('mailman3::core::config') }
     it { is_expected.to contain_anchor('mailman3::core::end') }
   end
 end

@@ -40,17 +40,48 @@ class mailman3::params {
   # TODO: Strategy for organizing this manifest
   # TODO: Secure_default_options hash
   # Mangement Booleans
-  $install_mailman = true
+  $core_manage_database = true
+  $core_manage_firewall = true
+  $install_core         = true
+
+  # Shared values
+  $rest_admin_user = 'restadmin'
+  $rest_admin_pass = 'restpass'
 
   # Mailman Core values
-  $mailman_version = 'installed' # could also be 3.0.0
-  $site_owner      = undef
+  $core_layout     = 'fhs'
+  $core_bin_dir    = '/usr/libexec/mailman3'
+  $core_var_dir    = '/var/lib/mailman3'
+  $core_queue_dir  = '/var/spool/mailman3'
+  $core_log_dir    = '/var/log/mailman3'
+  $core_lock_dir   = '/run/lock/mailman3'
+  $core_ext_dir    = '/etc/mailman3.d'
+  $core_pid_file   = '/run/mailman3/master.pid'
+  $core_site_owner = 'root@localhost'
+  $core_version    = 'installed' # could also be 3.0.0
 
-  # default options hash
-  $default_options = {
-    'core'  => {
-      'site_owner'  => $mailman3::params::site_owner_email,
+  # Mailman Core default options hashes
+  $core_default_options = {
+    'mailman'      => {
+      'site_owner' => $mailman3::params::core_site_owner,
+      'layout'     => $mailman3::params::core_layout,
     },
+
+    'paths.fhs'   => {
+      'bin_dir'   => $mailman3::params::core_bin_dir,
+      'var_dir'   => $mailman3::params::core_var_dir,
+      'queue_dir' => $mailman3::params::core_queue_dir,
+      'log_dir'   => $mailman3::params::core_log_dir,
+      'lock_dir'  => $mailman3::params::core_lock_dir,
+      'ext_dir'   => $mailman3::params::core_ext_dir,
+      'pid_file'  => $mailman3::params::core_pid_file,
+    },
+
+    'webservice'    => {
+      'admin_user'  => $mailman3::params::rest_admin_user,
+      'admin_pass'  => $mailman3::params::rest_admin_pass,
+    }
+
   }
 
 }
