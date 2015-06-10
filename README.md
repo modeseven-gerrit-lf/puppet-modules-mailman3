@@ -40,6 +40,8 @@ management, etc.) this is the time to mention it.
 
 ### Setup Requirements **OPTIONAL**
 
+Mention optional dependency of puppetlabs/firewall here.
+
 If your module requires anything extra before setting up (pluginsync enabled,
 etc.), mention it here.
 

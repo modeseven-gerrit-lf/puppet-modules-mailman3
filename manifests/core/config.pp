@@ -39,10 +39,12 @@ class mailman3::core::config (
   $core_manage_database,
   $core_manage_firewall,
   $core_options,
+  $core_allowed_hosts,
 ) {
   validate_bool($core_manage_database)
   validate_bool($core_manage_firewall)
   validate_hash($core_options)
+  validate_hash($core_allowed_hosts)
 
   anchor{ 'mailman3::core::config::begin': }
   anchor{ 'mailman3::core::config::end': }
@@ -56,4 +58,11 @@ class mailman3::core::config (
     content => template('mailman3/mailman.cfg.erb')
   }
 
+  if ($core_manage_firewall) {
+    class { 'mailman3::core::config::firewall':
+      core_manage_firewall => $core_manage_firewall,
+      core_allowed_hosts   => $core_allowed_hosts,
+      core_options         => $core_options,
+    }
+  }
 }

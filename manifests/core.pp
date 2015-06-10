@@ -41,6 +41,7 @@ class mailman3::core (
   $core_manage_database        = $mailman3::params::core_manage_database,
   $core_manage_firewall        = $mailman3::params::core_manage_firewall,
   $core_override_options       = {},
+  $core_override_allowed_hosts = {},
 ) inherits mailman3::params {
 
   # Make sure parameters are properly formatted
@@ -49,8 +50,14 @@ class mailman3::core (
   validate_bool($core_manage_database)
   validate_bool($core_manage_firewall)
   validate_hash($core_override_options)
+  validate_hash($core_override_allowed_hosts)
 
-  $core_options = merge($mailman3::params::core_default_options, $core_override_options)
+  # Merge together options with defaults from ::params, right most wins
+  $core_options = merge($mailman3::params::core_default_options,
+    $core_override_options)
+
+  $core_allowed_hosts = merge($mailman3::params::core_default_allowed_hosts,
+    $core_override_allowed_hosts)
 
   anchor { 'mailman3::core::begin': }
   anchor { 'mailman3::core::end': }
@@ -64,6 +71,7 @@ class mailman3::core (
     core_manage_database => $core_manage_database,
     core_manage_firewall => $core_manage_firewall,
     core_options         => $core_options,
+    core_allowed_hosts   => $core_allowed_hosts,
   }
 
   Anchor['mailman3::core::begin'] ->
