@@ -49,6 +49,7 @@ class mailman3::params {
   $rest_admin_pass = 'restpass'
 
   # Mailman Core values
+  $core_db_tag        = 'mailman3-core'
   $core_layout        = 'fhs'
   $core_bin_dir       = '/usr/libexec/mailman3'
   $core_var_dir       = '/var/lib/mailman3'
@@ -60,7 +61,7 @@ class mailman3::params {
   $core_site_owner    = 'root@localhost'
   $core_version       = 'installed' # could also be 3.0.0
 
-  # Mailman Core default options
+  # Mailman Core default options hashes
   $core_default_allowed_hosts = {
     'rest' => ['0.0.0.0'],
     'lmtp' => ['0.0.0.0'],

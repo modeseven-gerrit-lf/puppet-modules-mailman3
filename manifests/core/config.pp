@@ -36,11 +36,13 @@
 # Copyright 2015 Josh Farwell, unless otherwise noted.
 #
 class mailman3::core::config (
+  $core_allowed_hosts,
   $core_manage_database,
   $core_manage_firewall,
   $core_options,
-  $core_allowed_hosts,
+  $db_tag,
 ) {
+  validate_string($db_tag)
   validate_bool($core_manage_database)
   validate_bool($core_manage_firewall)
   validate_hash($core_options)
@@ -65,4 +67,13 @@ class mailman3::core::config (
       core_options         => $core_options,
     }
   }
+
+  if ($core_manage_database) {
+    class { 'mailman3::core::config::db':
+      core_manage_database => $core_manage_database,
+      core_options         => $core_options,
+      db_tag               => $db_tag,
+    }
+  }
+
 }

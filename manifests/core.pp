@@ -42,10 +42,12 @@ class mailman3::core (
   $core_manage_firewall        = $mailman3::params::core_manage_firewall,
   $core_override_options       = {},
   $core_override_allowed_hosts = {},
+  $db_tag                      = $mailman3::params::core_db_tag,
 ) inherits mailman3::params {
 
   # Make sure parameters are properly formatted
   validate_bool($install_core)
+  validate_string($db_tag)
   validate_string($core_version)
   validate_bool($core_manage_database)
   validate_bool($core_manage_firewall)
@@ -72,6 +74,7 @@ class mailman3::core (
     core_manage_firewall => $core_manage_firewall,
     core_options         => $core_options,
     core_allowed_hosts   => $core_allowed_hosts,
+    db_tag               => $db_tag,
   }
 
   Anchor['mailman3::core::begin'] ->

@@ -13,6 +13,7 @@ describe 'mailman3::core::config', :type => :class do
   context 'with assumed default parameters' do
     let (:params) {
       {
+        'db_tag'               => 'testtag',
         'core_allowed_hosts'   => {
           'rest'               => ['0.0.0.0'],
           'lmtp'               => ['0.0.0.0'],
@@ -60,6 +61,7 @@ describe 'mailman3::core::config', :type => :class do
   context 'with user defined parameters' do
     let (:params) {
       {
+        'db_tag'               => 'testtag',
         'core_allowed_hosts'   => {
           'rest'               => ['10.0.0.1'],
           'lmtp'               => ['10.0.0.1'],
@@ -108,6 +110,7 @@ describe 'mailman3::core::config', :type => :class do
 
     let (:params) {
       {
+        'db_tag'               => 'testtag',
         'core_manage_database' => false,
         'core_manage_firewall' => false,
         'core_allowed_hosts'   => {},
