@@ -70,8 +70,9 @@ class mailman3::core (
   anchor { 'mailman3::core::end': }
 
   class { '::mailman3::core::install':
-    install_core => $install_core,
+    core_options => $core_options,
     core_version => $core_version,
+    install_core => $install_core,
   }
 
   class { '::mailman3::core::config':

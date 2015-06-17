@@ -36,10 +36,12 @@
 # Copyright 2015 Josh Farwell, unless otherwise noted.
 #
 class mailman3::core::install (
-  $install_core,
+  $core_options,
   $core_version,
+  $install_core,
 ) {
   validate_bool($install_core)
+  validate_hash($core_options)
   validate_string($core_version)
 
   if ($install_core) {
@@ -60,6 +62,24 @@ class mailman3::core::install (
       ensure  => present,
       require => Class['::mailman3::repo']
     }
+
+    if has_key($core_options, 'database') {
+
+      validate_hash($core_options['database'])
+      unless has_key($core_options['database'], 'class') {
+        fail "Database options do not contain value for 'class'"
+      }
+
+      validate_string($core_options['database']['class'])
+
+      if ($core_options['database']['class'] == 'mailman.database.postgresql.PostgreSQLDatabase') {
+        package { 'python34-psycopg2':
+          ensure  => present,
+          require => Class['::mailman3::repo']
+        }
+      }
+    }
+
 
   }
 

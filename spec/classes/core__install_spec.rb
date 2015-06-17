@@ -7,6 +7,7 @@ describe 'mailman3::core::install', :type => :class do
     {
       'install_core'  => true,
       'core_version'  => 'installed',
+      'core_options'  => {},
       }
     }
 
@@ -33,6 +34,7 @@ describe 'mailman3::core::install', :type => :class do
       {
         'install_core'  => false,
         'core_version'  => 'installed',
+        'core_options'  => {},
         }
       }
 
@@ -44,4 +46,37 @@ describe 'mailman3::core::install', :type => :class do
 
   end
 
+  context 'with a PostGresSQL database class in config' do
+
+    let(:params) {
+      {
+        'install_core'  => true,
+        'core_version'  => 'installed',
+        'core_options'  => {
+          'database'    => {
+            'class'     => 'mailman.database.postgresql.PostgreSQLDatabase',
+          },
+        },
+      }
+    }
+
+    it { is_expected.to contain_package('python-psycopg2') }
+  end
+
+  context 'with a non-Postgresql database in config' do
+
+    let(:params) {
+      {
+        'install_core'  => true,
+        'core_version'  => 'installed',
+        'core_options'  => {
+          'database'    => {
+            'class'     => 'mailman.database.sqlite.FakeConfig',
+          },
+        },
+      }
+    }
+
+    it { is_expected.to_not contain_package('python-psycopg2') }
+  end
 end
