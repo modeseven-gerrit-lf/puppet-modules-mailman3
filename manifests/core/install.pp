@@ -51,6 +51,16 @@ class mailman3::core::install (
       require => Class['::mailman3::repo']
     }
 
+    package { 'mailman3-hyperkitty':
+      ensure  => present,
+      require => Class['::mailman3::repo']
+    }
+
+    package { 'mailman3-selinux':
+      ensure  => present,
+      require => Class['::mailman3::repo']
+    }
+
   }
 
 }

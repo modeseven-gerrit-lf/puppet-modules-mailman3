@@ -20,6 +20,8 @@ describe 'mailman3::core::install', :type => :class do
   # With good parameters, we should include repo install packages by default
   context 'with known good parameters' do
     it { is_expected.to contain_package('mailman3') }
+    it { is_expected.to contain_package('mailman3-hyperkitty') }
+    it { is_expected.to contain_package('mailman3-selinux') }
     it { is_expected.to contain_class('mailman3::repo') }
     it { is_expected.to contain_yumrepo('fedorapeople-mailman3') }
   end
@@ -35,6 +37,8 @@ describe 'mailman3::core::install', :type => :class do
       }
 
     it { is_expected.to_not contain_package('mailman3') }
+    it { is_expected.to_not contain_package('mailman3-hyperkitty') }
+    it { is_expected.to_not contain_package('mailman3-selinux') }
     it { is_expected.to_not contain_class('mailman3::repo') }
     it { is_expected.to_not contain_yumrepo('fedorapeople-mailman3') }
 
