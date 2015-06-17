@@ -18,6 +18,12 @@ describe 'mailman3::core::config', :type => :class do
           'rest'               => ['0.0.0.0'],
           'lmtp'               => ['0.0.0.0'],
         },
+        'core_hyperkittycfg'   => {
+          'general'            => {
+            'base_url'         => 'http://localhost:8000/archives',
+            'api_key'          => 'SecretArchiverAPIKey',
+          },
+        },
         'core_manage_database' => false,
         'core_manage_firewall' => true,
         'core_options'              => {
@@ -49,6 +55,14 @@ describe 'mailman3::core::config', :type => :class do
       'content' => "; MANAGED BY PUPPET\n\n[mailman]\n  layout = fhs\n  site_owner = root@localhost\n\n[paths.fhs]\n  bin_dir = /usr/libexec/mailman3\n  ext_dir = /etc/mailman3.d\n  lock_dir = /run/lock/mailman3\n  log_dir = /var/log/mailman3\n  pid_file = /run/mailman3/master.pid\n  queue_dir = /var/spool/mailman3\n  var_dir = /var/lib/mailman3\n\n[webservice]\n  admin_pass = GENERATE\n  admin_user = restadmin\n\n",
     ) }
 
+    it { is_expected.to contain_file('/etc/mailman3.d/hyperkitty.cfg').with(
+      'ensure'  => 'file',
+      'owner'   => 'mailman',
+      'group'   => 'mailman',
+      'mode'    => '0640',
+      'content' => "; MANAGED BY PUPPET\n\n[general]\napi_key: SecretArchiverAPIKey\nbase_url: http://localhost:8000/archives\n\n"
+    ) }
+
     it { is_expected.to contain_class('mailman3::core::config::firewall').with(
       'core_allowed_hosts' => {
         'rest'             => ['0.0.0.0'],
@@ -65,6 +79,12 @@ describe 'mailman3::core::config', :type => :class do
         'core_allowed_hosts'   => {
           'rest'               => ['10.0.0.1'],
           'lmtp'               => ['10.0.0.1'],
+        },
+        'core_hyperkittycfg'   => {
+          'general'            => {
+            'base_url'         => 'http://example.com/archives',
+            'api_key'          => 'superdifferentpassword',
+          },
         },
         'core_manage_database' => false,
         'core_manage_firewall' => true,
@@ -100,6 +120,14 @@ describe 'mailman3::core::config', :type => :class do
       'content' => "; MANAGED BY PUPPET\n\n[mailman]\n  layout = fhs\n  site_owner = admin@example.com\n\n[paths.fhs]\n  bin_dir = /foo/libexec/mailman3\n  ext_dir = /foo/mailman3.d\n  lock_dir = /foo/lock/mailman3\n  log_dir = /foo/log/mailman3\n  pid_file = /foo/mailman3/master.pid\n  queue_dir = /foo/spool/mailman3\n  var_dir = /foo/lib/mailman3\n\n[testsection]\n  test_value = foobar\n\n[webservice]\n  admin_pass = bar\n  admin_user = fooadmin\n\n",
     ) }
 
+    it { is_expected.to contain_file('/etc/mailman3.d/hyperkitty.cfg').with(
+      'ensure'  => 'file',
+      'owner'   => 'mailman',
+      'group'   => 'mailman',
+      'mode'    => '0640',
+      'content' => "; MANAGED BY PUPPET\n\n[general]\napi_key: superdifferentpassword\nbase_url: http://example.com/archives\n\n"
+    ) }
+
     it { is_expected.to contain_class('mailman3::core::config::firewall').with(
       'core_allowed_hosts' => { 'rest' => ['10.0.0.1'], 'lmtp' => ['10.0.0.1'] },
     ) }
@@ -111,6 +139,7 @@ describe 'mailman3::core::config', :type => :class do
     let (:params) {
       {
         'db_tag'               => 'testtag',
+        'core_hyperkittycfg'   => {},
         'core_manage_database' => false,
         'core_manage_firewall' => false,
         'core_allowed_hosts'   => {},

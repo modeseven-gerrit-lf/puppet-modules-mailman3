@@ -36,25 +36,30 @@
 # Copyright 2015 Josh Farwell, unless otherwise noted.
 #
 class mailman3::core (
-  $install_core                = $mailman3::params::install_core,
-  $core_version                = $mailman3::params::core_version,
   $core_manage_database        = $mailman3::params::core_manage_database,
   $core_manage_firewall        = $mailman3::params::core_manage_firewall,
+  $core_override_hyperkittycfg = {},
   $core_override_options       = {},
   $core_override_allowed_hosts = {},
+  $core_version                = $mailman3::params::core_version,
   $db_tag                      = $mailman3::params::core_db_tag,
+  $install_core                = $mailman3::params::install_core,
 ) inherits mailman3::params {
 
   # Make sure parameters are properly formatted
   validate_bool($install_core)
-  validate_string($db_tag)
-  validate_string($core_version)
   validate_bool($core_manage_database)
   validate_bool($core_manage_firewall)
+  validate_hash($core_override_hyperkittycfg)
   validate_hash($core_override_options)
   validate_hash($core_override_allowed_hosts)
+  validate_string($db_tag)
+  validate_string($core_version)
 
   # Merge together options with defaults from ::params, right most wins
+  $core_hyperkittycfg = merge($mailman3::params::core_default_hyperkittycfg,
+    $core_override_hyperkittycfg)
+
   $core_options = merge($mailman3::params::core_default_options,
     $core_override_options)
 
@@ -73,6 +78,7 @@ class mailman3::core (
     core_manage_database => $core_manage_database,
     core_manage_firewall => $core_manage_firewall,
     core_options         => $core_options,
+    core_hyperkittycfg   => $core_hyperkittycfg,
     core_allowed_hosts   => $core_allowed_hosts,
     db_tag               => $db_tag,
   }

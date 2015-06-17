@@ -37,6 +37,7 @@
 #
 class mailman3::core::config (
   $core_allowed_hosts,
+  $core_hyperkittycfg,
   $core_manage_database,
   $core_manage_firewall,
   $core_options,
@@ -45,6 +46,7 @@ class mailman3::core::config (
   validate_string($db_tag)
   validate_bool($core_manage_database)
   validate_bool($core_manage_firewall)
+  validate_hash($core_hyperkittycfg)
   validate_hash($core_options)
   validate_hash($core_allowed_hosts)
 
@@ -58,6 +60,14 @@ class mailman3::core::config (
     group   => 'mailman',
     mode    => '0640',
     content => template('mailman3/mailman.cfg.erb')
+  }
+
+  file { '/etc/mailman3.d/hyperkitty.cfg':
+    ensure  => file,
+    owner   => 'mailman',
+    group   => 'mailman',
+    mode    => '0640',
+    content => template('mailman3/hyperkitty.cfg.erb')
   }
 
   if ($core_manage_firewall) {

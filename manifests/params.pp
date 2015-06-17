@@ -49,23 +49,35 @@ class mailman3::params {
   $rest_admin_pass = 'restpass'
 
   # Mailman Core values
-  $core_db_tag        = 'mailman3-core'
-  $core_layout        = 'fhs'
-  $core_bin_dir       = '/usr/libexec/mailman3'
-  $core_var_dir       = '/var/lib/mailman3'
-  $core_queue_dir     = '/var/spool/mailman3'
-  $core_log_dir       = '/var/log/mailman3'
-  $core_lock_dir      = '/run/lock/mailman3'
-  $core_ext_dir       = '/etc/mailman3.d'
-  $core_pid_file      = '/run/mailman3/master.pid'
-  $core_site_owner    = 'root@localhost'
-  $core_version       = 'installed' # could also be 3.0.0
+  $core_db_tag  = 'mailman3-core'
+  $core_version = 'installed' # could also be 3.0.0
+
+  $core_layout     = 'fhs'
+  $core_bin_dir    = '/usr/libexec/mailman3'
+  $core_var_dir    = '/var/lib/mailman3'
+  $core_queue_dir  = '/var/spool/mailman3'
+  $core_log_dir    = '/var/log/mailman3'
+  $core_lock_dir   = '/run/lock/mailman3'
+  $core_ext_dir    = '/etc/mailman3.d'
+  $core_pid_file   = '/run/mailman3/master.pid'
+  $core_site_owner = 'root@localhost'
+
+  $core_hyperkitty_baseurl = 'http://localhost:8000/archives'
+  $core_hyperkitty_apikey  = 'SecretArchiverAPIKey'
 
   # Mailman Core default options hashes
   $core_default_allowed_hosts = {
     'rest' => ['0.0.0.0'],
     'lmtp' => ['0.0.0.0'],
   }
+
+  $core_default_hyperkittycfg = {
+    'general'    => {
+      'base_url' => $mailman3::params::core_hyperkitty_baseurl,
+      'api_key'  => $mailman3::params::core_hyperkitty_apikey,
+    }
+  }
+
   $core_default_options = {
     'mailman'      => {
       'site_owner' => $mailman3::params::core_site_owner,
