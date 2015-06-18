@@ -42,6 +42,8 @@ class mailman3::params {
   # Mangement Booleans
   $core_manage_database = true
   $core_manage_firewall = true
+  $core_refresh_service = true
+  $core_service_enabled = true
   $install_core         = true
 
   # Shared values

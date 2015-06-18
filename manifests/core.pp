@@ -41,6 +41,8 @@ class mailman3::core (
   $core_override_hyperkittycfg = {},
   $core_override_options       = {},
   $core_override_allowed_hosts = {},
+  $core_refresh_service        = $mailman3::params::core_refresh_service,
+  $core_service_enabled        = $mailman3::params::core_service_enabled,
   $core_version                = $mailman3::params::core_version,
   $db_tag                      = $mailman3::params::core_db_tag,
   $install_core                = $mailman3::params::install_core,
@@ -50,11 +52,18 @@ class mailman3::core (
   validate_bool($install_core)
   validate_bool($core_manage_database)
   validate_bool($core_manage_firewall)
+  validate_bool($core_refresh_service)
   validate_hash($core_override_hyperkittycfg)
   validate_hash($core_override_options)
   validate_hash($core_override_allowed_hosts)
   validate_string($db_tag)
   validate_string($core_version)
+
+  unless is_bool($core_service_enabled) {
+    validate_re($core_service_enabled, '^manual$',
+    "${core_service_enabled} is not supported for service_enabled. \
+Allowed values are true, false, 'manual'.")
+  }
 
   # Merge together options with defaults from ::params, right most wins
   $core_hyperkittycfg = merge($mailman3::params::core_default_hyperkittycfg,
@@ -84,10 +93,22 @@ class mailman3::core (
     db_tag               => $db_tag,
   }
 
+  class { '::mailman3::core::service':
+    service_enabled => $core_service_enabled,
+  }
+
   Anchor['mailman3::core::begin'] ->
     Class['mailman3::core::install'] ->
     Class['mailman3::core::config'] ->
+    Class['mailman3::core::service'] ->
   Anchor['mailman3::core::end']
+
+  # The config class should notify the service class when its resources change
+  # We are doing it here because these classes don't have interdependencies and using
+  # notify or subscribe within them would cause compile / tests to fail
+  if ($core_refresh_service) {
+    Class['mailman3::core::config'] ~> Class['mailman3::core::service']
+  }
 
 }
 # vim: ts=2 sw=2 sts=2 et :
