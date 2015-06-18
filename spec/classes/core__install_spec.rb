@@ -60,7 +60,7 @@ describe 'mailman3::core::install', :type => :class do
       }
     }
 
-    it { is_expected.to contain_package('python-psycopg2') }
+    it { is_expected.to contain_package('python34-psycopg2') }
   end
 
   context 'with a non-Postgresql database in config' do
@@ -77,6 +77,6 @@ describe 'mailman3::core::install', :type => :class do
       }
     }
 
-    it { is_expected.to_not contain_package('python-psycopg2') }
+    it { is_expected.to_not contain_package('python34-psycopg2') }
   end
 end

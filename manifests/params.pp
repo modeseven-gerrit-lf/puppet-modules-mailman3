@@ -37,18 +37,30 @@
 #
 class mailman3::params {
 
-  # TODO: Strategy for organizing this manifest
-  # TODO: Secure_default_options hash
   # Mangement Booleans
+  # Core
   $core_manage_database = true
   $core_manage_firewall = true
   $core_refresh_service = true
   $core_service_enabled = true
   $install_core         = true
 
+  # Web
+  $install_web                = true
+  $web_manage_database        = true
+  $web_manage_django_packages = true
+  $web_manage_firewall        = true
+  $web_manage_searchengine    = true
+  $web_manage_proxy_config    = false
+  $web_manage_webserver       = true
+  $web_refresh_service        = true
+  $web_service_enabled        = true
+
   # Shared values
-  $rest_admin_user = 'restadmin'
-  $rest_admin_pass = 'restpass'
+  $hyperkitty_apikey  = 'SecretArchiverAPIKey'
+  $hyperkitty_baseurl = 'http://localhost:8000/archives'
+  $rest_admin_user    = 'restadmin'
+  $rest_admin_pass    = 'restpass'
 
   # Mailman Core values
   $core_db_tag  = 'mailman3-core'
@@ -64,8 +76,24 @@ class mailman3::params {
   $core_pid_file   = '/run/mailman3/master.pid'
   $core_site_owner = 'root@localhost'
 
-  $core_hyperkitty_baseurl = 'http://localhost:8000/archives'
-  $core_hyperkitty_apikey  = 'SecretArchiverAPIKey'
+  # Web Default Values
+  $web_allowed_hosts              = ['0.0.0.0']
+  $web_db_tag                     = 'mailman3-web'
+  $web_django_superadmin_username = 'mailmanadmin'
+  $web_django_superadmin_pass     = 'changeme'
+  $web_django_version             = '1.7'
+  $web_hyperkitty_version         = 'present'
+  $web_postorius_version          = 'present'
+  $web_searchengine_tag           = 'mailman3-web'
+  $web_user                       = 'mailman3-web'
+
+  $web_homedir             = '/opt/mailman3-web'
+  $web_vardir              = '/opt/mailman3-web/var'
+  $web_staticdir           = '/opt/mailman3-web/var/static'
+  $web_security_key        = 'GENERATE'
+  $web_browserid_audiences = [ 'http://localhost:8000', 'http://127.0.0.1:8000' ]
+  $web_database_engine     = 'django.db.backends.sqlite3'
+  $web_database_name       = "os.path.join(VAR_DIR, 'mailman-web', 'mailman-web.sqlite')"
 
   # Mailman Core default options hashes
   $core_default_allowed_hosts = {
@@ -75,8 +103,8 @@ class mailman3::params {
 
   $core_default_hyperkittycfg = {
     'general'    => {
-      'base_url' => $mailman3::params::core_hyperkitty_baseurl,
-      'api_key'  => $mailman3::params::core_hyperkitty_apikey,
+      'base_url' => $mailman3::params::hyperkitty_baseurl,
+      'api_key'  => $mailman3::params::hyperkitty_apikey,
     }
   }
 
@@ -96,10 +124,24 @@ class mailman3::params {
       'pid_file'  => $mailman3::params::core_pid_file,
     },
 
-    'webservice'    => {
-      'admin_user'  => $mailman3::params::rest_admin_user,
-      'admin_pass'  => $mailman3::params::rest_admin_pass,
+    'webservice'   => {
+      'admin_user' => $mailman3::params::rest_admin_user,
+      'admin_pass' => $mailman3::params::rest_admin_pass,
     }
+  }
+
+  # Web options hashes
+  $web_default_options = {
+    'VAR_DIR'             => $mailman3::params::web_vardir,
+    'SECURITY_KEY'        => $mailman3::params::web_security_key,
+    'BROWSERID_AUDIENCES' => $mailman3::params::web_browserid_audiences,
+    'STATIC_ROOT'         => $mailman3::params::web_staticdir,
+    'DATABASES'           => {
+      'default'           => {
+        'ENGINE'          => $mailman3::params::web_database_engine,
+        'NAME'            => $mailman3::params::web_database_name,
+      },
+    },
   }
 
 }
