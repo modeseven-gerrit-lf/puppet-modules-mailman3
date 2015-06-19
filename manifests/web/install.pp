@@ -46,4 +46,151 @@ class mailman3::web::install (
   $web_homedir,
   $web_user,
 )  {
+  validate_string($django_version)
+  validate_string($hyperkitty_version)
+  validate_bool($install_web)
+  validate_bool($manage_django_packages)
+  validate_bool($manage_webserver)
+  validate_hash($options)
+  validate_string($postorius_version)
+  validate_absolute_path($web_homedir)
+  validate_string($web_user)
+
+  # install web server if we are managing web server
+  if ($manage_webserver) {
+    include '::uwsgi'
+  }
+
+  # pulls path out of config data into variables we can use
+  # if we don't have these keys defined, something is wrong
+  if has_key($options, 'paths') {
+
+    if has_key($options['paths'], 'var_dir') {
+      validate_absolute_path($options['paths']['var_dir'])
+      $web_vardir = $options['paths']['var_dir']
+    }
+    else {  fail "No valid var_dir in options['paths']" }
+
+    if has_key($options['paths'], 'static_dir') {
+      validate_absolute_path($options['paths']['static_dir'])
+      $web_staticdir = $options['paths']['static_dir']
+    }
+    else {  fail "No valid static_dir in options['paths']" }
+
+    if has_key($options['paths'], 'log_file') {
+      validate_absolute_path($options['paths']['log_file'])
+      $web_logfile = $options['paths']['log_file']
+    }
+    else {  fail "No valid log_file in options['paths']" }
+
+  }
+  else { fail "No valid 'paths' section in options hash" }
+
+
+  if ($install_web) {
+
+    # include python class for pip and virtualenv
+    include ::python
+
+    # create service user
+    user { $web_user:
+      ensure     => present,
+      comment    => 'Mailman3 Web Service User',
+      home       => $web_homedir,
+      managehome => true,
+      shell      => '/bin/bash',
+      system     => true,
+    }
+
+    # create needed dirs and files from config data
+    file { [
+        $web_vardir,
+        $web_staticdir,
+        $web_homedir,
+      ]:
+      ensure  => directory,
+      owner   => $web_user,
+      group   => $web_user,
+      require => User[$web_user],
+    }
+
+    file { $web_logfile:
+      ensure  => file,
+      owner   => $web_user,
+      group   => $web_user,
+      require => User[$web_user],
+    }
+
+    # install django production project files from mailman-bundler
+    file { "${web_homedir}/djangoproject":
+      ensure  => directory,
+      owner   => $web_user,
+      group   => $web_user,
+      source  => 'puppet:///modules/mailman3/djangoproject',
+      recurse => remote,
+      require => User[$web_user],
+    }
+
+    # create virtualenv
+    python::virtualenv { "${web_homedir}/virtualenv":
+      ensure     => present,
+      version    => 'system',
+      systempkgs => true,
+      owner      => $web_user,
+      group      => $web_user,
+      cwd        => "${web_homedir}/virtualenv",
+      timeout    => 0,
+      require    => [
+                      User[$web_user],
+                      Class['::python'],
+                    ],
+    }
+
+    if ($manage_django_packages) {
+      python::pip { 'Django':
+        ensure     => $django_version,
+        virtualenv => "${web_homedir}/virtualenv",
+        before     => [
+                        Python::Pip['postorius'],
+                        Python::Pip['hyperkitty'],
+                      ],
+      }
+    }
+    else {
+      warning "If Django has not already been installed in global site-packages, \
+Pip will install it as a dependency automatically."
+    }
+
+    # install mailman3-web packages
+    # pip resources autorequire their virtualenvs
+    python::pip { 'postorius':
+      ensure     => $postorius_version,
+      virtualenv => "${web_homedir}/virtualenv",
+    }
+
+    python::pip { 'hyperkitty':
+      ensure     => $hyperkitty_version,
+      virtualenv => "${web_homedir}/virtualenv",
+    }
+
+    # TODO: should figure out based on options whether to install these deps
+    python::pip { 'whoosh':
+      ensure     => present,
+      virtualenv => "${web_homedir}/virtualenv",
+    }
+
+    python::pip { 'beautifulsoup':
+      ensure     => present,
+      virtualenv => "${web_homedir}/virtualenv",
+    }
+
+    include mailman3::repo
+
+    package { 'nodejs-less':
+      ensure  => installed,
+      require => Class['mailman3::repo'],
+    }
+
+  }
+
 }

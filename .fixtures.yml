@@ -3,8 +3,13 @@ fixtures:
   #forge_modules:
   #  stdlib: "puppetlabs/stdlib"
   repositories:
+    epel:
+      repo: "https://github.com/stahnma/puppet-module-epel.git"
+      ref: "7322b80c268087bc4b967a9a6ca29923853971f8"
     firewall: "git://github.com/puppetlabs/puppetlabs-firewall.git"
-    stdlib: "git://github.com/puppetlabs/puppetlabs-stdlib.git"
     postgresql: "git://github.com/puppetlabs/puppetlabs-postgresql.git"
+    python: "git://github.com/stankevich/puppet-python.git"
+    stdlib: "git://github.com/puppetlabs/puppetlabs-stdlib.git"
+    uwsgi: "git://github.com/jfpdx/puppet-uwsgi.git"
   symlinks:
     mailman3: "#{source_dir}"

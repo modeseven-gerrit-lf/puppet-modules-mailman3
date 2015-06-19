@@ -88,12 +88,15 @@ class mailman3::params {
   $web_user                       = 'mailman3-web'
 
   $web_homedir             = '/opt/mailman3-web'
-  $web_vardir              = '/opt/mailman3-web/var'
-  $web_staticdir           = '/opt/mailman3-web/var/static'
+  $web_logfile             = '/opt/mailman3-web/mailman3-web.log'
+  $web_vardir              = '/opt/mailman3-web/data'
+  $web_staticdir           = '/opt/mailman3-web/static'
   $web_security_key        = 'GENERATE'
   $web_browserid_audiences = [ 'http://localhost:8000', 'http://127.0.0.1:8000' ]
   $web_database_engine     = 'django.db.backends.sqlite3'
-  $web_database_name       = "os.path.join(VAR_DIR, 'mailman-web', 'mailman-web.sqlite')"
+  $web_database_name       = "os.path.join(VAR_DIR, 'mailman-web.sqlite')"
+  $web_haystack_engine     = 'haystack.backends.whoosh_backend.WhooshEngine'
+  $web_haystack_path       = "os.path.join(VAR_DIR, 'fulltext_index')"
 
   # Mailman Core default options hashes
   $core_default_allowed_hosts = {
@@ -132,14 +135,23 @@ class mailman3::params {
 
   # Web options hashes
   $web_default_options = {
-    'VAR_DIR'             => $mailman3::params::web_vardir,
-    'SECURITY_KEY'        => $mailman3::params::web_security_key,
-    'BROWSERID_AUDIENCES' => $mailman3::params::web_browserid_audiences,
-    'STATIC_ROOT'         => $mailman3::params::web_staticdir,
-    'DATABASES'           => {
+    'paths'        => {
+      'var_dir'    => $mailman3::params::web_vardir,
+      'static_dir' => $mailman3::params::web_staticdir,
+      'log_file'   => $mailman3::params::web_logfile,
+    },
+    'security_key'        => $mailman3::params::web_security_key,
+    'browserid_audiences' => $mailman3::params::web_browserid_audiences,
+    'databases'           => {
       'default'           => {
-        'ENGINE'          => $mailman3::params::web_database_engine,
-        'NAME'            => $mailman3::params::web_database_name,
+        'engine'          => $mailman3::params::web_database_engine,
+        'name'            => $mailman3::params::web_database_name,
+      },
+    },
+    'haystack_connections' => {
+      'default'            => {
+        'engine'           => $mailman3::params::web_haystack_engine,
+        'path'             => $mailman3::params::web_haystack_path,
       },
     },
   }
