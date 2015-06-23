@@ -43,6 +43,7 @@ class mailman3::web::install (
   $manage_webserver,
   $options,
   $postorius_version,
+  $use_cas,
   $web_homedir,
   $web_user,
 )  {
@@ -53,6 +54,7 @@ class mailman3::web::install (
   validate_bool($manage_webserver)
   validate_hash($options)
   validate_string($postorius_version)
+  validate_bool($use_cas)
   validate_absolute_path($web_homedir)
   validate_string($web_user)
 
@@ -122,13 +124,26 @@ class mailman3::web::install (
     }
 
     # install django production project files from mailman-bundler
-    file { "${web_homedir}/djangoproject":
-      ensure  => directory,
-      owner   => $web_user,
-      group   => $web_user,
-      source  => 'puppet:///modules/mailman3/djangoproject',
-      recurse => remote,
-      require => User[$web_user],
+    # we have two sets of files, one for CAS and one for not CAS.
+    unless ($use_cas) {
+      file { "${web_homedir}/djangoproject":
+        ensure  => directory,
+        owner   => $web_user,
+        group   => $web_user,
+        source  => 'puppet:///modules/mailman3/djangoproject',
+        recurse => remote,
+        require => User[$web_user],
+      }
+    }
+    else {
+      file { "${web_homedir}/djangoproject":
+        ensure  => directory,
+        owner   => $web_user,
+        group   => $web_user,
+        source  => 'puppet:///modules/mailman3/djangoproject_cas',
+        recurse => remote,
+        require => User[$web_user],
+      }
     }
 
     # create virtualenv
@@ -159,6 +174,13 @@ class mailman3::web::install (
     else {
       warning "If Django has not already been installed in global site-packages, \
 Pip will install it as a dependency automatically."
+    }
+
+    if ($use_cas) {
+      python::pip { 'django-cas-client':
+        ensure     => '1.2.0',
+        virtualenv => "${web_homedir}/virtualenv",
+      }
     }
 
     # install mailman3-web packages

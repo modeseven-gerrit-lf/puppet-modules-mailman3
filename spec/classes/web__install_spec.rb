@@ -35,6 +35,7 @@ describe 'mailman3::web::install', :type => :class do
         'manage_django_packages' => true,
         'manage_webserver'       => true,
         'postorius_version'      => 'present',
+        'use_cas'                => true,
         'web_homedir'            => '/opt/mailman3-web',
         'web_user'               => 'mailman3-web',
         'options' => {
@@ -73,6 +74,7 @@ describe 'mailman3::web::install', :type => :class do
     it { is_expected.to contain_file('/opt/mailman3-web/djangoproject').with(
       'owner'   => 'mailman3-web',
       'group'   => 'mailman3-web',
+      'source'  => 'puppet:///modules/mailman3/djangoproject_cas'
     ).that_requires('User[mailman3-web]') }
 
     it { is_expected.to contain_python__virtualenv('/opt/mailman3-web/virtualenv').with(
@@ -106,10 +108,56 @@ describe 'mailman3::web::install', :type => :class do
       'virtualenv' => '/opt/mailman3-web/virtualenv',
     ) }
 
+    it { is_expected.to contain_python__pip('django-cas-client').with(
+      'ensure' => '1.2.0',
+      'virtualenv' => '/opt/mailman3-web/virtualenv',
+    ) }
+
     it { is_expected.to contain_class('mailman3::repo') }
 
     it { is_expected.to contain_package('nodejs-less') }
 
+  end
+
+  context 'with use_cas set to false' do
+
+    let(:params) {
+      {
+        'django_version'         => '1.7',
+        'hyperkitty_version'     => 'present',
+        'install_web'            => true,
+        'manage_django_packages' => true,
+        'manage_webserver'       => true,
+        'postorius_version'      => 'present',
+        'use_cas'                => false,
+        'web_homedir'            => '/opt/mailman3-web',
+        'web_user'               => 'mailman3-web',
+        'options' => {
+          'paths' => {
+            'var_dir'    => '/opt/mailman3-web/data',
+            'static_dir' => '/opt/mailman3-web/static',
+            'log_file'   => '/opt/mailman3-web/mailman3-web.log',
+          },
+        },
+      }
+    }
+
+    it { is_expected.to contain_file('/opt/mailman3-web/djangoproject').with(
+      'owner'   => 'mailman3-web',
+      'group'   => 'mailman3-web',
+      'source'  => 'puppet:///modules/mailman3/djangoproject'
+    ).that_requires('User[mailman3-web]') }
+
+    it { is_expected.to_not contain_file('/opt/mailman3-web/djangoproject').with(
+      'owner'   => 'mailman3-web',
+      'group'   => 'mailman3-web',
+      'source'  => 'puppet:///modules/mailman3/djangoproject_cas'
+    ).that_requires('User[mailman3-web]') }
+
+    it { is_expected.to_not contain_python__pip('django-cas-client').with(
+      'ensure' => '1.2.0',
+      'virtualenv' => '/opt/mailman3-web/virtualenv',
+    ) }
   end
 
   context 'with install_web flag set to false' do
@@ -122,6 +170,7 @@ describe 'mailman3::web::install', :type => :class do
         'manage_django_packages' => true,
         'manage_webserver'       => true,
         'postorius_version'      => '',
+        'use_cas'                => true,
         'web_homedir'            => '/',
         'web_user'               => 'test',
         'options' => {
@@ -160,6 +209,7 @@ describe 'mailman3::web::install', :type => :class do
         'manage_django_packages' => false,
         'manage_webserver'       => false,
         'postorius_version'      => 'present',
+        'use_cas'                => false,
         'web_homedir'            => '/opt/mailman3-web',
         'web_user'               => 'mailman3-web',
         'options' => {
@@ -189,6 +239,7 @@ describe 'mailman3::web::install', :type => :class do
         'manage_django_packages' => false,
         'manage_webserver'       => false,
         'postorius_version'      => 'present',
+        'use_cas'                => false,
         'web_homedir'            => '/opt/mailman3-web',
         'web_user'               => 'mailman3-web',
         'options' => {
@@ -218,6 +269,7 @@ describe 'mailman3::web::install', :type => :class do
         'manage_django_packages' => false,
         'manage_webserver'       => false,
         'postorius_version'      => 'present',
+        'use_cas'                => false,
         'web_homedir'            => '/opt/mailman3-web',
         'web_user'               => 'mailman3-web',
         'options'                => {
@@ -243,6 +295,7 @@ describe 'mailman3::web::install', :type => :class do
         'manage_django_packages' => false,
         'manage_webserver'       => false,
         'postorius_version'      => 'present',
+        'use_cas'                => false,
         'web_homedir'            => '/opt/mailman3-web',
         'web_user'               => 'mailman3-web',
         'options'                => {},

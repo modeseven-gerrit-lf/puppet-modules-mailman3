@@ -54,6 +54,7 @@ class mailman3::web (
   $refresh_service        = $mailman3::params::web_refresh_service,
   $searchengine_tag       = $mailman3::params::web_searchengine_tag,
   $service_enabled        = $mailman3::params::web_service_enabled,
+  $use_cas                = $mailman3::params::web_use_cas,
   $web_homedir            = $mailman3::params::web_homedir,
   $web_user               = $mailman3::params::web_user,
 ) inherits mailman3::params {
@@ -76,6 +77,7 @@ class mailman3::web (
   validate_bool($refresh_service)
   validate_string($searchengine_tag)
   validate_bool($service_enabled)
+  validate_bool($use_cas)
   validate_absolute_path($web_homedir)
   validate_hash($override_options)
   validate_string($web_user)
@@ -94,6 +96,7 @@ class mailman3::web (
     manage_webserver       => $manage_webserver,
     options                => $options,
     postorius_version      => $postorius_version,
+    use_cas                => $use_cas,
     web_homedir            => $web_homedir,
     web_user               => $web_user,
   }

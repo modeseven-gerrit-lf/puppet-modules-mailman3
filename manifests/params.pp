@@ -55,6 +55,7 @@ class mailman3::params {
   $web_manage_webserver       = true
   $web_refresh_service        = true
   $web_service_enabled        = true
+  $web_use_cas                = true
 
   # Shared values
   $hyperkitty_apikey  = 'SecretArchiverAPIKey'
