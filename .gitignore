@@ -1,5 +1,6 @@
 *.swp
 .ruby-version
 .ruby-gemset
+.idea/*
 Gemfile.lock
 pkg
