@@ -37,13 +37,13 @@
 #
 class mailman3::web::install (
   $django_version,
+  $django_settings_source,
   $hyperkitty_version,
   $install_web,
   $manage_django_packages,
-  $manage_webserver,
+  $manage_django_settings,
   $options,
   $postorius_version,
-  $use_cas,
   $web_homedir,
   $web_user,
 )  {
@@ -51,17 +51,10 @@ class mailman3::web::install (
   validate_string($hyperkitty_version)
   validate_bool($install_web)
   validate_bool($manage_django_packages)
-  validate_bool($manage_webserver)
   validate_hash($options)
   validate_string($postorius_version)
-  validate_bool($use_cas)
   validate_absolute_path($web_homedir)
   validate_string($web_user)
-
-  # install web server if we are managing web server
-  if ($manage_webserver) {
-    include '::uwsgi'
-  }
 
   # pulls path out of config data into variables we can use
   # if we don't have these keys defined, something is wrong
@@ -123,27 +116,16 @@ class mailman3::web::install (
       require => User[$web_user],
     }
 
-    # install django production project files from mailman-bundler
-    # we have two sets of files, one for CAS and one for not CAS.
-    unless ($use_cas) {
-      file { "${web_homedir}/djangoproject":
-        ensure  => directory,
-        owner   => $web_user,
-        group   => $web_user,
-        source  => 'puppet:///modules/mailman3/djangoproject',
-        recurse => remote,
-        require => User[$web_user],
-      }
-    }
-    else {
-      file { "${web_homedir}/djangoproject":
-        ensure  => directory,
-        owner   => $web_user,
-        group   => $web_user,
-        source  => 'puppet:///modules/mailman3/djangoproject_cas',
-        recurse => remote,
-        require => User[$web_user],
-      }
+    # manage django project files
+    if $manage_django_settings {
+        file { "${web_homedir}/djangoproject":
+          ensure  => directory,
+          owner   => $web_user,
+          group   => $web_user,
+          source  => $django_settings_source,
+          recurse => remote,
+          require => User[$web_user],
+        }
     }
 
     # create virtualenv
@@ -174,13 +156,6 @@ class mailman3::web::install (
     else {
       warning "If Django has not already been installed in global site-packages, \
 Pip will install it as a dependency automatically."
-    }
-
-    if ($use_cas) {
-      python::pip { 'django-cas-client':
-        ensure     => '1.2.0',
-        virtualenv => "${web_homedir}/virtualenv",
-      }
     }
 
     # install mailman3-web packages
