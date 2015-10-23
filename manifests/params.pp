@@ -49,13 +49,11 @@ class mailman3::params {
   $install_web                = true
   $web_manage_database        = true
   $web_manage_django_packages = true
+  $web_manage_django_settings = true
   $web_manage_firewall        = true
   $web_manage_searchengine    = true
-  $web_manage_proxy_config    = false
-  $web_manage_webserver       = true
   $web_refresh_service        = true
   $web_service_enabled        = true
-  $web_use_cas                = true
 
   # Shared values
   $hyperkitty_apikey  = 'SecretArchiverAPIKey'
@@ -80,6 +78,7 @@ class mailman3::params {
   # Web Default Values
   $web_allowed_hosts              = ['0.0.0.0']
   $web_db_tag                     = 'mailman3-web'
+  $web_django_settings_source     = 'puppet:///modules/mailman3/djangoproject'
   $web_django_superadmin_username = 'mailmanadmin'
   $web_django_superadmin_pass     = 'changeme'
   $web_django_version             = '1.7'
