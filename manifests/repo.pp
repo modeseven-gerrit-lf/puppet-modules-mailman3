@@ -41,7 +41,7 @@ class mailman3::repo {
     ensure   => present,
     name     => 'fedorapeople-mailman3',
     descr    => 'FedoraPeople Mailman 3 Repo',
-    baseurl  => 'https://repos.fedorapeople.org/repos/abompard/hyperkitty/el-7/x86_64/',
+    baseurl  => 'https://repos.fedorapeople.org/repos/abompard/hyperkitty/stable/el-7/x86_64/',
     gpgcheck => 'no',
     enabled  => true,
   }
